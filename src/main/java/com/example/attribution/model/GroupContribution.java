@@ -8,5 +8,10 @@ public class GroupContribution {
     private double contributionPct;
     private String pricingMode;
 
-    // constructors, getters, setters
+    public GroupContribution(String groupName, double contributionPct, String pricingMode) {
+        this.groupName = groupName;
+        this.contributionPct = contributionPct;
+        this.pricingMode = pricingMode;
+    }
+// constructors, getters, setters
 }
