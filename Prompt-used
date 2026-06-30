@@ -1,0 +1,12 @@
+1) Generate application with Spring Boot microservice, H2 DB, README, idempotency.
+Attribution also provided request and response
+2) Add test cases, SQL files, application.yml, README steps.
+
+3) update code with Controller logic with resilience,
+ observability, retry handling, transaction lifecycle.
+
+4)Idempotency management with multiple scenarios and README explanation.
+5)Full working code for SQL schema and testcases including positive and negative
+senerio.
+6) Postman request examples.
+7) error solving during running code

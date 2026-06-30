@@ -36,6 +36,15 @@ public class AttributionService {
             return invalidResponse(req, "INVALID_INPUT", "Total weight out of range");
         }
 
+        // Sort groups by weight descending for deterministic ordering
+        req.getGroups().sort((g1, g2) -> Double.compare(g2.getWeightPct(), g1.getWeightPct()));
+
+        // Edge case: empty groups
+        if (req.getGroups().isEmpty()) {
+            return invalidResponse(req, "INVALID_INPUT", "No groups provided");
+        }
+
+
         List<GroupContribution> contributions = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
         boolean degraded = false;

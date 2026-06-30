@@ -1,0 +1,90 @@
+Portfolio Performance Attribution API
+
+### Overview
+A Spring Boot microservice that calculates portfolio group contributions with resilient pricing fallback and idempotent request handling.
+
+### Features
+- Calculates contribution per group: `weightPct * returnPct / 100`
+- Supports fallback pricing when primary return is unavailable
+- Marks degraded or review-required states based on missing data
+- Ensures idempotent behavior using `requestId`
+- Stores results in H2 in-memory database
+
+### Tech Stack
+- Java 17
+- Spring Boot 3.2.5
+- Spring Data JPA
+- H2 Database
+- JUnit 5
+
+### Setup
+1. Clone the repository.
+2. Run:
+   ```bash
+   mvn clean install
+   mvn spring-boot:run
+
+## endpoint
+POST http://localhost:8080/api/performance/attribution
+
+## request
+
+{
+  "requestId": "ATTR-2001",
+  "portfolioId": "PF-2201",
+  "valuationDate": "2026-06-14",
+  "groups": [
+    {"groupName": "Equity", "weightPct": 60, "returnPct": 1.5},
+    {"groupName": "FixedIncome", "weightPct": 30, "returnPct": 0.4},
+    {"groupName": "Cash", "weightPct": 10, "fallbackReturnPct": 0.05}
+  ],
+  "currency": "USD",
+  "requestedBy": "advisor02"
+}
+
+# run test
+mvn test
+
+
+This Spring Boot microservice calculates portfolio attribution (group contributions to portfolio return) with:
+Idempotency handling
+Resilience (circuit breaker, retry, fallback)
+Structured logging
+Observability (health endpoint, metrics)
+
+# set up
+mvn clean install
+mvn spring-boot:run
+
+# End point
+POST http://localhost:8080/api/performance/attribution
+
+### Resilience & Observability
+- Circuit breaker and retry via Resilience4j
+- Structured logging with SLF4J
+- Health check endpoint: GET /api/performance/health
+- Metrics via Spring Boot Actuator: /actuator/metrics
+- Transaction lifecycle logged by requestId
+
+### Idempotency & Production Readiness
+
+#### Idempotency
+- Each request must include a unique `requestId`.
+- The service checks if this `requestId` already exists in the database.
+- If found → cached response returned.
+- If not → calculation performed, persisted, and returned.
+- Clients can safely retry requests without risk of duplication.
+
+#### Scenarios Tested
+1. Valid request processed once, repeated calls return same result.
+2. Retry after transient DB/network failure returns consistent result.
+3. Different requestIds processed independently.
+4. Invalid input requests marked `INVALID_INPUT` and not persisted.
+5. Degraded or fallback scenarios marked clearly with warnings.
+
+#### Production Readiness Features
+- **Resilience**: Circuit breaker + retry for transient failures.
+- **Observability**: Structured logging, health endpoint, metrics via Actuator.
+- **Transaction Lifecycle**: Clear states (`VALID`, `DEGRADED`, `REVIEW_REQUIRED`, `FAILED`).
+- **Safe Failure Handling**: Fallback returns `503 Service Unavailable` with warnings.
+- **Auditability**: All requests logged with `requestId` trace.
